@@ -1,5 +1,7 @@
 # Optimizing DistilBERT Inference for Energy Efficiency
 
+**Results and methodology: https://jishan0610.github.io/EnergyEfficientLLM/**
+
 ## Team Members
 - Rakene Chowdhury (rc3574)
 - Jishan Desai (jd3895)
