@@ -95,6 +95,28 @@ section.hero { padding-top: clamp(2.5rem, 7vw, 5rem); border-bottom: 0; display:
 .bitkey i { display: inline-block; width: 0.65rem; height: 0.65rem; border-radius: 1px; margin: 0 0.35rem 0 0.9rem; vertical-align: -1px; }
 .bitkey i:first-child { margin-left: 0; }
 
+/* Start here */
+.tldr { font: 500 clamp(1.5rem, 3.4vw, 2.1rem)/1.3 var(--serif); color: var(--ink); max-width: 44rem; margin: 0 0 2.5rem; }
+.flow { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; counter-reset: none; }
+@media (min-width: 52rem) { .flow { grid-template-columns: repeat(4, 1fr); } .flow li:not(:last-child)::after { content: "\2192"; position: absolute; right: -1.15rem; top: 1.6rem; color: var(--gold); font: 400 1.1rem var(--mono); z-index: 1; } }
+.flow li { position: relative; border: 1px solid var(--line-2); background: var(--surface); padding: 1.25rem; }
+.flow .num { display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid var(--gold); color: var(--gold); font: 400 0.875rem var(--mono); margin-bottom: 0.9rem; }
+.flow h3 { margin-bottom: 0.4rem; }
+.flow p { margin: 0; font-size: 0.9375rem; }
+.paths { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
+@media (min-width: 44rem) { .paths { grid-template-columns: repeat(3, 1fr); } }
+.paths a { display: block; padding: 0.9rem 1.1rem; border: 1px dashed var(--line-2); text-decoration: none; color: var(--ink-2); transition: border-color 0.2s, background 0.2s; }
+.paths a:hover { border-color: var(--gold); background: rgba(212, 170, 106, 0.06); }
+.paths b { display: block; color: var(--gold); font: 400 0.875rem var(--mono); margin-bottom: 0.15rem; }
+.paths span { font-size: 0.9375rem; }
+.gloss { display: grid; gap: 1px; margin: 0; background: var(--line-2); border: 1px solid var(--line-2); }
+@media (min-width: 48rem) { .gloss { grid-template-columns: 1fr 1fr; } }
+.gloss div { background: var(--bg); padding: 1rem 1.25rem; }
+.gloss dt { color: var(--ink); font-weight: 600; margin-bottom: 0.2rem; }
+.gloss dd { margin: 0; font-size: 0.9375rem; }
+.bitnote { margin: 1.25rem 0 0; font-size: 0.875rem; color: var(--ink-2); }
+.clab small { display: block; font-size: 0.75rem; color: var(--ink-3); font-weight: 400; }
+
 /* Stat strip */
 .strip { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--line-2); border: 1px solid var(--line-2); margin: 1rem 0 0; }
 @media (min-width: 44rem) { .strip { grid-template-columns: repeat(4, 1fr); } }

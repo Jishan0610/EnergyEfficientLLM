@@ -47,7 +47,11 @@
     row.className = "crow";
     row.innerHTML =
       '<span class="clab"></span><span class="ctrack"><span class="band"></span><span class="zero"></span><span class="cbar"></span></span><span class="cval"></span>';
-    row.querySelector(".clab").textContent = D.labels[i];
+    var lab = row.querySelector(".clab");
+    lab.textContent = D.labels[i];
+    var sub = document.createElement("small");
+    sub.textContent = D.desc[i];
+    lab.appendChild(sub);
     var band = row.querySelector(".band");
     band.style.left = pos(bandLo) + "%";
     band.style.width = pos(bandHi) - pos(bandLo) + "%";
