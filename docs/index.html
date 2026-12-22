@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Optimizing DistilBERT inference for energy efficiency</title>
   <meta name="description" content="Measured energy use and GLUE accuracy for DistilBERT inference with post-training quantization, mixed precision and FlashAttention-2. Methods, results and limitations.">
+  <script>document.documentElement.classList.add("js")</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
@@ -15,129 +16,181 @@
     <a href="https://jishandesai.com" class="back">Jishan Desai</a>
     <nav aria-label="Page sections">
       <a href="#findings">Findings</a>
+      <a href="#anatomy">Anatomy</a>
       <a href="#method">Method</a>
       <a href="#results">Results</a>
-      <a href="#limits">Limitations</a>
+      <a href="#limits">Limits</a>
     </nav>
   </header>
 
   <main>
     <section class="hero">
-      <p class="tag">// project</p>
-      <h1>Optimizing DistilBERT inference <em>for energy efficiency.</em></h1>
-      <p class="lede">We measured how post-training quantization, mixed precision and FlashAttention-2 change the energy DistilBERT uses at inference, task by task, and whether accuracy holds.</p>
-      <p class="authors">Jishan Desai and Rakene Chowdhury</p>
-      <div class="actions">
-        <a class="btn gold" href="https://github.com/Jishan0610/EnergyEfficientLLM">View the code</a>
-        <a class="btn" href="Optimizing-BERT-Inference-for-Energy-Efficiency.pdf">Read the slides (PDF)</a>
-        <a class="btn" href="https://colab.research.google.com/github/Jishan0610/EnergyEfficientLLM/blob/master/Energy_EfficientBERT_Inference.ipynb">Open the notebook in Colab</a>
+      <div class="hero-text">
+        <p class="tag">// project</p>
+        <h1>Fewer bits. <em>Less energy?</em></h1>
+        <p class="lede">We measured what quantization, mixed precision and FlashAttention-2 do to the energy DistilBERT uses at inference. Sometimes they saved energy. Sometimes they did the opposite.</p>
+        <p class="authors">Jishan Desai and Rakene Chowdhury</p>
+        <div class="actions">
+          <a class="btn gold" href="https://github.com/Jishan0610/EnergyEfficientLLM">View the code</a>
+          <a class="btn" href="Optimizing-BERT-Inference-for-Energy-Efficiency.pdf">Slides (PDF)</a>
+          <a class="btn" href="https://colab.research.google.com/github/Jishan0610/EnergyEfficientLLM/blob/master/Energy_EfficientBERT_Inference.ipynb">Colab notebook</a>
+        </div>
       </div>
-      <ul class="chips" aria-label="Stack">
-        <li>DistilBERT</li><li>GLUE: SST-2, CoLA, MRPC, MNLI</li><li>PyTorch</li><li>ZeusML</li><li>torchao</li><li>FlashAttention-2</li>
-      </ul>
+
+      <figure class="bits">
+        <figcaption>Bits used per number in the model's math</figcaption>
+        <div class="bitrow"><p><b>FP32</b> <span>baseline</span></p><div class="bitgrid"><i class="b s" style="--i:0"></i><i class="b e" style="--i:1"></i><i class="b e" style="--i:2"></i><i class="b e" style="--i:3"></i><i class="b e" style="--i:4"></i><i class="b e" style="--i:5"></i><i class="b e" style="--i:6"></i><i class="b e" style="--i:7"></i><i class="b e" style="--i:8"></i><i class="b m" style="--i:9"></i><i class="b m" style="--i:10"></i><i class="b m" style="--i:11"></i><i class="b m" style="--i:12"></i><i class="b m" style="--i:13"></i><i class="b m" style="--i:14"></i><i class="b m" style="--i:15"></i><i class="b m" style="--i:16"></i><i class="b m" style="--i:17"></i><i class="b m" style="--i:18"></i><i class="b m" style="--i:19"></i><i class="b m" style="--i:20"></i><i class="b m" style="--i:21"></i><i class="b m" style="--i:22"></i><i class="b m" style="--i:23"></i><i class="b m" style="--i:24"></i><i class="b m" style="--i:25"></i><i class="b m" style="--i:26"></i><i class="b m" style="--i:27"></i><i class="b m" style="--i:28"></i><i class="b m" style="--i:29"></i><i class="b m" style="--i:30"></i><i class="b m" style="--i:31"></i></div></div><div class="bitrow"><p><b>BF16</b> <span>autocast, FlashAttention-2</span></p><div class="bitgrid"><i class="b s" style="--i:0"></i><i class="b e" style="--i:1"></i><i class="b e" style="--i:2"></i><i class="b e" style="--i:3"></i><i class="b e" style="--i:4"></i><i class="b e" style="--i:5"></i><i class="b e" style="--i:6"></i><i class="b e" style="--i:7"></i><i class="b e" style="--i:8"></i><i class="b m" style="--i:9"></i><i class="b m" style="--i:10"></i><i class="b m" style="--i:11"></i><i class="b m" style="--i:12"></i><i class="b m" style="--i:13"></i><i class="b m" style="--i:14"></i><i class="b m" style="--i:15"></i></div></div><div class="bitrow"><p><b>FP16</b> <span>autocast, FlashAttention-2</span></p><div class="bitgrid"><i class="b s" style="--i:0"></i><i class="b e" style="--i:1"></i><i class="b e" style="--i:2"></i><i class="b e" style="--i:3"></i><i class="b e" style="--i:4"></i><i class="b e" style="--i:5"></i><i class="b m" style="--i:6"></i><i class="b m" style="--i:7"></i><i class="b m" style="--i:8"></i><i class="b m" style="--i:9"></i><i class="b m" style="--i:10"></i><i class="b m" style="--i:11"></i><i class="b m" style="--i:12"></i><i class="b m" style="--i:13"></i><i class="b m" style="--i:14"></i><i class="b m" style="--i:15"></i></div></div><div class="bitrow"><p><b>INT8</b> <span>quantization</span></p><div class="bitgrid"><i class="b q" style="--i:0"></i><i class="b q" style="--i:1"></i><i class="b q" style="--i:2"></i><i class="b q" style="--i:3"></i><i class="b q" style="--i:4"></i><i class="b q" style="--i:5"></i><i class="b q" style="--i:6"></i><i class="b q" style="--i:7"></i></div></div>
+        <p class="bitkey"><i class="s"></i>sign <i class="e"></i>exponent <i class="m"></i>fraction <i class="q"></i>integer</p>
+      </figure>
     </section>
+
+    <div class="strip" role="list">
+      <div role="listitem"><b>4</b><span>GLUE tasks</span></div>
+      <div role="listitem"><b>6</b><span>optimizations</span></div>
+      <div role="listitem"><b>3</b><span>modules profiled</span></div>
+      <div role="listitem"><b>1</b><span>run per setting</span></div>
+    </div>
 
     <section id="findings">
       <p class="tag">// findings</p>
       <h2>What we found.</h2>
-      <ol class="findings">
-        <li>
-          <span class="n">01</span>
-          <h3>Three of the six optimizations used more energy, not less.</h3>
-          <p>INT8 post-training quantization used 39% to 85% more energy than the baseline, depending on the task and which baseline run you compare to. Autocast with BF16 and default autocast used more as well. Likely causes are the overhead of converting between number formats and frequent fallbacks to float32, which we did not isolate.</p>
-        </li>
-        <li>
-          <span class="n">02</span>
-          <h3>FP16 and FlashAttention-2 helped, but the size of the saving depends on the baseline.</h3>
-          <p>Against the baseline re-run in the final notebook they saved 0% to 4% on average. Against the baseline in our profiling run they saved 22% to 25%. The two baseline measurements differ by 21% to 33% per task, so we treat the saving as real but small, and repeated runs are the next step.</p>
-        </li>
-        <li>
-          <span class="n">03</span>
+      <div class="tiles">
+        <article class="tile reveal">
+          <p class="big up">+39–85%</p>
+          <h3>Three of the six used more energy.</h3>
+          <p>INT8 quantization, BF16 autocast and default autocast all cost more than the float32 baseline.</p>
+          <div class="mini"><div class="mrow"><span>INT8 quantization</span><span class="mtrack"><span class="mbar up" style="--w:56.2%"></span></span><b>+83%</b></div><div class="mrow"><span>Autocast, BF16</span><span class="mtrack"><span class="mbar up" style="--w:49.3%"></span></span><b>+73%</b></div><div class="mrow"><span>Autocast, default</span><span class="mtrack"><span class="mbar up" style="--w:100.0%"></span></span><b>+148%</b></div></div>
+        </article>
+        <article class="tile reveal">
+          <p class="big down">0–25%</p>
+          <h3>The savings depend on the baseline.</h3>
+          <p>FP16 and FlashAttention-2 saved a little against one baseline and a lot against the other. The two baselines differ by 21–33%.</p>
+          <div class="mini"><span class="mcap">FP16 autocast, average change</span><div class="mrow"><span>vs notebook baseline</span><span class="mtrack"><span class="mbar down" style="--w:12.7%"></span></span><b>-3.8%</b></div><div class="mrow"><span>vs slides baseline</span><span class="mtrack"><span class="mbar down" style="--w:83.4%"></span></span><b>-25%</b></div></div>
+        </article>
+        <article class="tile reveal">
+          <p class="big">&lt;&nbsp;0.006</p>
           <h3>Accuracy held.</h3>
-          <p>No optimization moved a GLUE score by more than 0.005. The largest drops were from INT8 quantization.</p>
-        </li>
-        <li>
-          <span class="n">04</span>
-          <h3>Attention and the feed-forward layers use 91% to 98% of the energy.</h3>
-          <p>Embeddings are a rounding error, so that is where any optimization has to act.</p>
-        </li>
-      </ol>
+          <p>No optimization moved a GLUE score by this much. The biggest drops came from INT8.</p>
+          <div class="mini dotmini"><span class="mcap">SST-2 GLUE score, all 7 settings</span><span class="dots "><i class="dot base" style="left:91.06%" title="Float32 baseline: 0.9106"></i><i class="dot" style="left:91.06%" title="Autocast, FP16: 0.9106"></i><i class="dot" style="left:91.06%" title="Autocast, BF16: 0.9106"></i><i class="dot" style="left:91.06%" title="Autocast, default: 0.9106"></i><i class="dot" style="left:90.83%" title="FlashAttention-2, BF16 weights: 0.9083"></i><i class="dot" style="left:91.06%" title="FlashAttention-2, FP16 weights: 0.9106"></i><i class="dot" style="left:90.60%" title="INT8 post-training quantization: 0.9060"></i></span></div>
+        </article>
+        <article class="tile reveal">
+          <p class="big">91–98%</p>
+          <h3>Two modules do nearly all the work.</h3>
+          <p>Attention and feed-forward layers use almost all the energy. Embeddings barely register.</p>
+          <div class="mini"><span class="mcap">SST-2 baseline energy</span><div class="row"><span class="stack"><span class="a" style="--w:44.7%">45%</span><span class="f" style="--w:51.3%">51%</span><span class="e" style="--w:3.9%"></span></span></div></div>
+        </article>
+      </div>
+    </section>
 
-      <figure class="split">
-        <figcaption>Where the baseline energy goes, per task (share of total)</figcaption>
-        <div class="row"><span class="lab">SST-2</span><span class="stack"><span class="a" style="width:44.7%">45%</span><span class="f" style="width:51.3%">51%</span><span class="e" style="width:3.9%"></span></span></div><div class="row"><span class="lab">CoLA</span><span class="stack"><span class="a" style="width:41.5%">41%</span><span class="f" style="width:49.9%">50%</span><span class="e" style="width:8.6%"></span></span></div><div class="row"><span class="lab">MRPC</span><span class="stack"><span class="a" style="width:41.3%">41%</span><span class="f" style="width:56.8%">57%</span><span class="e" style="width:2.0%"></span></span></div><div class="row"><span class="lab">MNLI</span><span class="stack"><span class="a" style="width:43.3%">43%</span><span class="f" style="width:51.6%">52%</span><span class="e" style="width:5.1%"></span></span></div>
-        <p class="legend"><i class="a"></i>Attention <i class="f"></i>Feed-forward <i class="e"></i>Embeddings</p>
-      </figure>
+    <section id="anatomy">
+      <p class="tag">// anatomy</p>
+      <h2>Where the energy goes.</h2>
+      <div class="anatomy">
+        <figure class="model reveal" aria-label="DistilBERT structure: embeddings, then six layers of attention and feed-forward">
+          <div class="node e"><b>Embeddings</b><span>token lookup</span></div>
+          <div class="arrow" aria-hidden="true"></div>
+          <div class="stackbox">
+            <span class="x6">&times;6 layers</span>
+            <div class="node a"><b>Attention</b><span>tokens look at each other</span></div>
+            <div class="arrow small" aria-hidden="true"></div>
+            <div class="node f"><b>Feed-forward</b><span>per-token network</span></div>
+          </div>
+          <figcaption><span class="probe"></span>Each module is wrapped in a ZeusML energy window.</figcaption>
+        </figure>
+
+        <figure class="split reveal">
+          <figcaption>Share of baseline energy, per task</figcaption>
+          <div class="row"><span class="lab">SST-2</span><span class="stack"><span class="a" style="--w:44.7%">45%</span><span class="f" style="--w:51.3%">51%</span><span class="e" style="--w:3.9%"></span></span></div><div class="row"><span class="lab">CoLA</span><span class="stack"><span class="a" style="--w:41.5%">41%</span><span class="f" style="--w:49.9%">50%</span><span class="e" style="--w:8.6%"></span></span></div><div class="row"><span class="lab">MRPC</span><span class="stack"><span class="a" style="--w:41.3%">41%</span><span class="f" style="--w:56.8%">57%</span><span class="e" style="--w:2.0%"></span></span></div><div class="row"><span class="lab">MNLI</span><span class="stack"><span class="a" style="--w:43.3%">43%</span><span class="f" style="--w:51.6%">52%</span><span class="e" style="--w:5.1%"></span></span></div>
+          <p class="legend"><i class="a"></i>Attention <i class="f"></i>Feed-forward <i class="e"></i>Embeddings</p>
+        </figure>
+      </div>
     </section>
 
     <section id="method">
       <p class="tag">// method</p>
       <h2>How we measured it.</h2>
-      <div class="cols">
-        <div>
-          <h3>Setup</h3>
-          <ul class="plain">
-            <li><strong>Model:</strong> DistilBERT, using a published fine-tuned checkpoint for each task (<code>distilbert-base-uncased-finetuned-sst-2-english</code>, and TextAttack checkpoints for CoLA, MRPC and MNLI).</li>
-            <li><strong>Benchmark:</strong> GLUE tasks SST-2, CoLA, MRPC and MNLI, batch size 16.</li>
-            <li><strong>Hardware:</strong> a GPU on Google Cloud. FlashAttention-2 needs an Ampere-or-newer GPU.</li>
-            <li><strong>Reproduce:</strong> everything runs from one notebook, top to bottom.</li>
-          </ul>
-        </div>
-        <div>
-          <h3>Energy and emissions</h3>
-          <ul class="plain">
-            <li><strong>Energy:</strong> <a href="https://ml.energy/zeus/">ZeusML</a> measurement windows opened and closed around each module's forward pass with PyTorch hooks, split into attention, feed-forward and embeddings. <code>nvidia-smi</code> and Nsight only report whole-GPU power at low sampling rates and miss short spikes.</li>
-            <li><strong>Emissions:</strong> joules converted to grams of CO2e with regional grid carbon intensity from Electricity Maps. This is an estimate.</li>
-            <li><strong>Per run:</strong> total energy, energy per token, throughput, emissions and GLUE score.</li>
-          </ul>
-        </div>
-      </div>
+
+      <ol class="steps">
+        <li class="reveal"><span class="num">1</span><h3>Load</h3><p>A published fine-tuned DistilBERT for each GLUE task.</p></li>
+        <li class="reveal"><span class="num">2</span><h3>Optimize</h3><p>Apply one of six optimizations, or none for the baseline.</p></li>
+        <li class="reveal"><span class="num">3</span><h3>Run</h3><p>Push the task's data through in batches of 16.</p></li>
+        <li class="reveal"><span class="num">4</span><h3>Measure</h3><p>PyTorch hooks open and close a ZeusML window around each module.</p></li>
+        <li class="reveal"><span class="num">5</span><h3>Convert</h3><p>Joules become grams of CO2e using regional grid carbon data.</p></li>
+      </ol>
 
       <h3 class="sub">The six optimizations</h3>
       <div class="techs">
-        <article>
-          <h4>Autocast</h4>
-          <p>Run the float32 model under <code>torch.autocast</code> in FP16, BF16 or the default mix.</p>
+        <article class="reveal">
+          <h4>Autocast <small>FP16, BF16, default</small></h4>
+          <p>Run the float32 model under <code>torch.autocast</code>. Three variants.</p>
           <pre><code>with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16):
     outputs = model(input_ids, attention_mask=attention_mask)</code></pre>
         </article>
-        <article>
-          <h4>FlashAttention-2</h4>
-          <p>Load the weights in BF16 or FP16 and use the fused attention kernel.</p>
+        <article class="reveal">
+          <h4>FlashAttention-2 <small>BF16 or FP16 weights</small></h4>
+          <p>Load the weights in half precision and use the fused attention kernel. Two variants.</p>
           <pre><code>model = AutoModelForSequenceClassification.from_pretrained(
     name, torch_dtype=torch.float16,
     attn_implementation="flash_attention_2").to("cuda")</code></pre>
         </article>
-        <article>
-          <h4>INT8 post-training quantization</h4>
-          <p>Quantize weights and activations to 8 bits after training with torchao.</p>
+        <article class="reveal">
+          <h4>INT8 quantization <small>post-training, torchao</small></h4>
+          <p>Shrink weights and activations to 8 bits after training. One variant.</p>
           <pre><code>quantize_(model, int8_dynamic_activation_int8_weight())</code></pre>
         </article>
       </div>
 
       <h3 class="sub">What got in the way</h3>
-      <ul class="plain wide">
-        <li>Profiling tools were too coarse, so we wrote per-module hooks around ZeusML.</li>
-        <li>Carbon intensity varies by region and hour, so emissions are an estimate even with live data.</li>
-        <li>FlashAttention needs a high-end GPU, and getting one on GCP was slow.</li>
-        <li>Of the quantization libraries we tried, only torchao and optimum-quanto worked with Hugging Face's DistilBERT.</li>
-      </ul>
+      <div class="hurdles">
+        <p class="reveal"><b>Coarse profilers.</b> <code>nvidia-smi</code> and Nsight miss short power spikes, so we wrote per-module hooks around ZeusML.</p>
+        <p class="reveal"><b>Estimated carbon.</b> Grid carbon intensity changes by region and hour, so emissions are an estimate.</p>
+        <p class="reveal"><b>Scarce GPUs.</b> FlashAttention-2 needs a recent GPU, and getting one on Google Cloud was slow.</p>
+        <p class="reveal"><b>Few quantizers.</b> Only torchao and optimum-quanto worked with Hugging Face's DistilBERT.</p>
+      </div>
+      <p class="fine">Checkpoints: <code>distilbert-base-uncased-finetuned-sst-2-english</code>, and TextAttack models for CoLA, MRPC and MNLI. Tools: <a href="https://ml.energy/zeus/">ZeusML</a> for energy, Electricity Maps for carbon intensity. Everything runs from one notebook.</p>
     </section>
 
     <section id="results">
       <p class="tag">// results</p>
       <h2>Energy, task by task.</h2>
-      <p class="note">Each number is the change in total energy for one run of the task against a baseline. Teal bars use less energy and red bars use more. We show two baselines because the two baseline measurements disagree, as explained under limitations.</p>
-      <div class="tablewrap"><table class="deltas"><caption>Change in total energy against the baseline re-run inside the final notebook (lower is better)</caption><thead><tr><th></th><th>SST-2</th><th>CoLA</th><th>MRPC</th><th>MNLI</th><th>Average</th></tr></thead><tbody><tr><th scope="row">Autocast, FP16</th><td class="pct"><span class="bar down" style="width:2.8%; right: 50%"></span><span class="num">-5.6%</span></td><td class="pct"><span class="bar down" style="width:1.5%; right: 50%"></span><span class="num">-3.1%</span></td><td class="pct"><span class="bar down" style="width:1.4%; right: 50%"></span><span class="num">-2.8%</span></td><td class="pct"><span class="bar down" style="width:1.9%; right: 50%"></span><span class="num">-3.8%</span></td><td class="pct avg"><span class="bar down" style="width:1.9%; right: 50%"></span><span class="num">-3.8%</span></td></tr><tr><th scope="row">Autocast, BF16</th><td class="pct"><span class="bar up" style="width:35.4%; left: 50%"></span><span class="num">+71%</span></td><td class="pct"><span class="bar up" style="width:36.7%; left: 50%"></span><span class="num">+73%</span></td><td class="pct"><span class="bar up" style="width:38.0%; left: 50%"></span><span class="num">+76%</span></td><td class="pct"><span class="bar up" style="width:35.6%; left: 50%"></span><span class="num">+71%</span></td><td class="pct avg"><span class="bar up" style="width:36.4%; left: 50%"></span><span class="num">+73%</span></td></tr><tr><th scope="row">Autocast, default</th><td class="pct"><span class="bar up" style="width:50.0%; left: 50%"></span><span class="num">+141%</span></td><td class="pct"><span class="bar up" style="width:50.0%; left: 50%"></span><span class="num">+149%</span></td><td class="pct"><span class="bar up" style="width:50.0%; left: 50%"></span><span class="num">+151%</span></td><td class="pct"><span class="bar up" style="width:50.0%; left: 50%"></span><span class="num">+150%</span></td><td class="pct avg"><span class="bar up" style="width:50.0%; left: 50%"></span><span class="num">+148%</span></td></tr><tr><th scope="row">FlashAttention-2, BF16 weights</th><td class="pct"><span class="bar down" style="width:2.0%; right: 50%"></span><span class="num">-4.1%</span></td><td class="pct"><span class="bar down" style="width:1.7%; right: 50%"></span><span class="num">-3.4%</span></td><td class="pct"><span class="bar down" style="width:1.9%; right: 50%"></span><span class="num">-3.9%</span></td><td class="pct"><span class="bar down" style="width:2.1%; right: 50%"></span><span class="num">-4.1%</span></td><td class="pct avg"><span class="bar down" style="width:1.9%; right: 50%"></span><span class="num">-3.9%</span></td></tr><tr><th scope="row">FlashAttention-2, FP16 weights</th><td class="pct"><span class="bar down" style="width:3.3%; right: 50%"></span><span class="num">-6.5%</span></td><td class="pct"><span class="bar down" style="width:0.5%; right: 50%"></span><span class="num">-0.9%</span></td><td class="pct"><span class="bar up" style="width:2.1%; left: 50%"></span><span class="num">+4.1%</span></td><td class="pct"><span class="bar up" style="width:1.6%; left: 50%"></span><span class="num">+3.1%</span></td><td class="pct avg"><span class="bar down" style="width:0.0%; right: 50%"></span><span class="num">0.0%</span></td></tr><tr><th scope="row">INT8 post-training quantization</th><td class="pct"><span class="bar up" style="width:41.6%; left: 50%"></span><span class="num">+83%</span></td><td class="pct"><span class="bar up" style="width:42.2%; left: 50%"></span><span class="num">+84%</span></td><td class="pct"><span class="bar up" style="width:39.5%; left: 50%"></span><span class="num">+79%</span></td><td class="pct"><span class="bar up" style="width:42.6%; left: 50%"></span><span class="num">+85%</span></td><td class="pct avg"><span class="bar up" style="width:41.5%; left: 50%"></span><span class="num">+83%</span></td></tr></tbody></table></div>
-      <div class="tablewrap"><table class="deltas"><caption>Change in total energy against the baseline in the slides' profiling run (lower is better)</caption><thead><tr><th></th><th>SST-2</th><th>CoLA</th><th>MRPC</th><th>MNLI</th><th>Average</th></tr></thead><tbody><tr><th scope="row">Autocast, FP16</th><td class="pct"><span class="bar down" style="width:11.0%; right: 50%"></span><span class="num">-22%</span></td><td class="pct"><span class="bar down" style="width:13.5%; right: 50%"></span><span class="num">-27%</span></td><td class="pct"><span class="bar down" style="width:12.1%; right: 50%"></span><span class="num">-24%</span></td><td class="pct"><span class="bar down" style="width:13.5%; right: 50%"></span><span class="num">-27%</span></td><td class="pct avg"><span class="bar down" style="width:12.5%; right: 50%"></span><span class="num">-25%</span></td></tr><tr><th scope="row">Autocast, BF16</th><td class="pct"><span class="bar up" style="width:20.5%; left: 50%"></span><span class="num">+41%</span></td><td class="pct"><span class="bar up" style="width:15.3%; left: 50%"></span><span class="num">+31%</span></td><td class="pct"><span class="bar up" style="width:18.7%; left: 50%"></span><span class="num">+37%</span></td><td class="pct"><span class="bar up" style="width:15.0%; left: 50%"></span><span class="num">+30%</span></td><td class="pct avg"><span class="bar up" style="width:17.4%; left: 50%"></span><span class="num">+35%</span></td></tr><tr><th scope="row">Autocast, default</th><td class="pct"><span class="bar up" style="width:49.4%; left: 50%"></span><span class="num">+99%</span></td><td class="pct"><span class="bar up" style="width:43.8%; left: 50%"></span><span class="num">+88%</span></td><td class="pct"><span class="bar up" style="width:48.0%; left: 50%"></span><span class="num">+96%</span></td><td class="pct"><span class="bar up" style="width:44.8%; left: 50%"></span><span class="num">+90%</span></td><td class="pct avg"><span class="bar up" style="width:46.5%; left: 50%"></span><span class="num">+93%</span></td></tr><tr><th scope="row">FlashAttention-2, BF16 weights</th><td class="pct"><span class="bar down" style="width:10.4%; right: 50%"></span><span class="num">-21%</span></td><td class="pct"><span class="bar down" style="width:13.6%; right: 50%"></span><span class="num">-27%</span></td><td class="pct"><span class="bar down" style="width:12.5%; right: 50%"></span><span class="num">-25%</span></td><td class="pct"><span class="bar down" style="width:13.6%; right: 50%"></span><span class="num">-27%</span></td><td class="pct avg"><span class="bar down" style="width:12.5%; right: 50%"></span><span class="num">-25%</span></td></tr><tr><th scope="row">FlashAttention-2, FP16 weights</th><td class="pct"><span class="bar down" style="width:11.4%; right: 50%"></span><span class="num">-23%</span></td><td class="pct"><span class="bar down" style="width:12.7%; right: 50%"></span><span class="num">-25%</span></td><td class="pct"><span class="bar down" style="width:9.4%; right: 50%"></span><span class="num">-19%</span></td><td class="pct"><span class="bar down" style="width:10.8%; right: 50%"></span><span class="num">-22%</span></td><td class="pct avg"><span class="bar down" style="width:11.1%; right: 50%"></span><span class="num">-22%</span></td></tr><tr><th scope="row">INT8 post-training quantization</th><td class="pct"><span class="bar up" style="width:25.6%; left: 50%"></span><span class="num">+51%</span></td><td class="pct"><span class="bar up" style="width:19.4%; left: 50%"></span><span class="num">+39%</span></td><td class="pct"><span class="bar up" style="width:19.9%; left: 50%"></span><span class="num">+40%</span></td><td class="pct"><span class="bar up" style="width:20.4%; left: 50%"></span><span class="num">+41%</span></td><td class="pct avg"><span class="bar up" style="width:21.3%; left: 50%"></span><span class="num">+43%</span></td></tr></tbody></table></div>
+      <p class="note">Change in total energy for one run, against a baseline. Switch the baseline and watch the bars move. That movement is the main caveat of this study.</p>
+
+      <div class="chart reveal" id="chart">
+        <div class="controls">
+          <div class="seg" role="group" aria-label="Baseline" data-group="base">
+            <button type="button" aria-pressed="true" data-v="nb">Notebook re-run</button>
+            <button type="button" aria-pressed="false" data-v="sl">Slides profiling run</button>
+          </div>
+          <div class="seg" role="group" aria-label="Task" data-group="task">
+            <button type="button" aria-pressed="true" data-v="4">Average</button>
+            <button type="button" aria-pressed="false" data-v="0">SST-2</button>
+            <button type="button" aria-pressed="false" data-v="1">CoLA</button>
+            <button type="button" aria-pressed="false" data-v="2">MRPC</button>
+            <button type="button" aria-pressed="false" data-v="3">MNLI</button>
+          </div>
+        </div>
+        <div class="plot" id="plot" aria-live="polite"></div>
+        <p class="chart-key"><i class="dn"></i>less energy <i class="upc"></i>more energy <i class="bandc"></i>spread between our two baselines, so changes here may be noise</p>
+        <noscript><p class="note">This chart needs JavaScript. The same numbers are in the tables below.</p></noscript>
+      </div>
+
+      <h3 class="sub">Accuracy barely moved.</h3>
+      <figure class="acc reveal">
+        <figcaption>GLUE score for every setting. Gold ring is the baseline.</figcaption>
+        <div class="arow "><span class="lab">SST-2</span><span class="dots "><i class="dot base" style="left:91.06%" title="Float32 baseline: 0.9106"></i><i class="dot" style="left:91.06%" title="Autocast, FP16: 0.9106"></i><i class="dot" style="left:91.06%" title="Autocast, BF16: 0.9106"></i><i class="dot" style="left:91.06%" title="Autocast, default: 0.9106"></i><i class="dot" style="left:90.83%" title="FlashAttention-2, BF16 weights: 0.9083"></i><i class="dot" style="left:91.06%" title="FlashAttention-2, FP16 weights: 0.9106"></i><i class="dot" style="left:90.60%" title="INT8 post-training quantization: 0.9060"></i></span><span class="spread">0.906–0.911</span></div><div class="arow "><span class="lab">CoLA</span><span class="dots "><i class="dot base" style="left:56.86%" title="Float32 baseline: 0.5686"></i><i class="dot" style="left:56.86%" title="Autocast, FP16: 0.5686"></i><i class="dot" style="left:56.86%" title="Autocast, BF16: 0.5686"></i><i class="dot" style="left:56.86%" title="Autocast, default: 0.5686"></i><i class="dot" style="left:56.89%" title="FlashAttention-2, BF16 weights: 0.5689"></i><i class="dot" style="left:56.86%" title="FlashAttention-2, FP16 weights: 0.5686"></i><i class="dot" style="left:56.34%" title="INT8 post-training quantization: 0.5634"></i></span><span class="spread">0.563–0.569</span></div><div class="arow "><span class="lab">MRPC</span><span class="dots "><i class="dot base" style="left:88.03%" title="Float32 baseline: 0.8803"></i><i class="dot" style="left:88.03%" title="Autocast, FP16: 0.8803"></i><i class="dot" style="left:88.03%" title="Autocast, BF16: 0.8803"></i><i class="dot" style="left:88.03%" title="Autocast, default: 0.8803"></i><i class="dot" style="left:87.81%" title="FlashAttention-2, BF16 weights: 0.8781"></i><i class="dot" style="left:88.03%" title="FlashAttention-2, FP16 weights: 0.8803"></i><i class="dot" style="left:87.79%" title="INT8 post-training quantization: 0.8779"></i></span><span class="spread">0.878–0.880</span></div><div class="arow faded"><span class="lab">MNLI</span><span class="dots "><i class="dot base" style="left:8.61%" title="Float32 baseline: 0.0861"></i><i class="dot" style="left:8.61%" title="Autocast, FP16: 0.0861"></i><i class="dot" style="left:8.61%" title="Autocast, BF16: 0.0861"></i><i class="dot" style="left:8.61%" title="Autocast, default: 0.0861"></i><i class="dot" style="left:8.59%" title="FlashAttention-2, BF16 weights: 0.0859"></i><i class="dot" style="left:8.61%" title="FlashAttention-2, FP16 weights: 0.0861"></i><i class="dot" style="left:8.55%" title="INT8 post-training quantization: 0.0855"></i></span><span class="spread">0.086–0.086</span></div>
+        <div class="axis"><span>0</span><span>0.5</span><span>1.0</span></div>
+        <p class="fine">MNLI is shown for completeness. Its score is below chance, which points to a label mismatch, so we draw no accuracy conclusion from it.</p>
+      </figure>
 
       <details>
-        <summary>All raw numbers</summary>
+        <summary>See the numbers as tables</summary>
+        <div class="tablewrap"><table class="deltas"><caption>Change in total energy against the baseline re-run inside the final notebook (lower is better)</caption><thead><tr><th></th><th>SST-2</th><th>CoLA</th><th>MRPC</th><th>MNLI</th><th>Average</th></tr></thead><tbody><tr><th scope="row">Autocast, FP16</th><td class="pct"><span class="bar down" style="width:2.8%; right: 50%"></span><span class="num">-5.6%</span></td><td class="pct"><span class="bar down" style="width:1.5%; right: 50%"></span><span class="num">-3.1%</span></td><td class="pct"><span class="bar down" style="width:1.4%; right: 50%"></span><span class="num">-2.8%</span></td><td class="pct"><span class="bar down" style="width:1.9%; right: 50%"></span><span class="num">-3.8%</span></td><td class="pct avg"><span class="bar down" style="width:1.9%; right: 50%"></span><span class="num">-3.8%</span></td></tr><tr><th scope="row">Autocast, BF16</th><td class="pct"><span class="bar up" style="width:35.4%; left: 50%"></span><span class="num">+71%</span></td><td class="pct"><span class="bar up" style="width:36.7%; left: 50%"></span><span class="num">+73%</span></td><td class="pct"><span class="bar up" style="width:38.0%; left: 50%"></span><span class="num">+76%</span></td><td class="pct"><span class="bar up" style="width:35.6%; left: 50%"></span><span class="num">+71%</span></td><td class="pct avg"><span class="bar up" style="width:36.4%; left: 50%"></span><span class="num">+73%</span></td></tr><tr><th scope="row">Autocast, default</th><td class="pct"><span class="bar up" style="width:50.0%; left: 50%"></span><span class="num">+141%</span></td><td class="pct"><span class="bar up" style="width:50.0%; left: 50%"></span><span class="num">+149%</span></td><td class="pct"><span class="bar up" style="width:50.0%; left: 50%"></span><span class="num">+151%</span></td><td class="pct"><span class="bar up" style="width:50.0%; left: 50%"></span><span class="num">+150%</span></td><td class="pct avg"><span class="bar up" style="width:50.0%; left: 50%"></span><span class="num">+148%</span></td></tr><tr><th scope="row">FlashAttention-2, BF16 weights</th><td class="pct"><span class="bar down" style="width:2.0%; right: 50%"></span><span class="num">-4.1%</span></td><td class="pct"><span class="bar down" style="width:1.7%; right: 50%"></span><span class="num">-3.4%</span></td><td class="pct"><span class="bar down" style="width:1.9%; right: 50%"></span><span class="num">-3.9%</span></td><td class="pct"><span class="bar down" style="width:2.1%; right: 50%"></span><span class="num">-4.1%</span></td><td class="pct avg"><span class="bar down" style="width:1.9%; right: 50%"></span><span class="num">-3.9%</span></td></tr><tr><th scope="row">FlashAttention-2, FP16 weights</th><td class="pct"><span class="bar down" style="width:3.3%; right: 50%"></span><span class="num">-6.5%</span></td><td class="pct"><span class="bar down" style="width:0.5%; right: 50%"></span><span class="num">-0.9%</span></td><td class="pct"><span class="bar up" style="width:2.1%; left: 50%"></span><span class="num">+4.1%</span></td><td class="pct"><span class="bar up" style="width:1.6%; left: 50%"></span><span class="num">+3.1%</span></td><td class="pct avg"><span class="bar down" style="width:0.0%; right: 50%"></span><span class="num">0.0%</span></td></tr><tr><th scope="row">INT8 post-training quantization</th><td class="pct"><span class="bar up" style="width:41.6%; left: 50%"></span><span class="num">+83%</span></td><td class="pct"><span class="bar up" style="width:42.2%; left: 50%"></span><span class="num">+84%</span></td><td class="pct"><span class="bar up" style="width:39.5%; left: 50%"></span><span class="num">+79%</span></td><td class="pct"><span class="bar up" style="width:42.6%; left: 50%"></span><span class="num">+85%</span></td><td class="pct avg"><span class="bar up" style="width:41.5%; left: 50%"></span><span class="num">+83%</span></td></tr></tbody></table></div>
+        <div class="tablewrap"><table class="deltas"><caption>Change in total energy against the baseline in the slides' profiling run (lower is better)</caption><thead><tr><th></th><th>SST-2</th><th>CoLA</th><th>MRPC</th><th>MNLI</th><th>Average</th></tr></thead><tbody><tr><th scope="row">Autocast, FP16</th><td class="pct"><span class="bar down" style="width:11.0%; right: 50%"></span><span class="num">-22%</span></td><td class="pct"><span class="bar down" style="width:13.5%; right: 50%"></span><span class="num">-27%</span></td><td class="pct"><span class="bar down" style="width:12.1%; right: 50%"></span><span class="num">-24%</span></td><td class="pct"><span class="bar down" style="width:13.5%; right: 50%"></span><span class="num">-27%</span></td><td class="pct avg"><span class="bar down" style="width:12.5%; right: 50%"></span><span class="num">-25%</span></td></tr><tr><th scope="row">Autocast, BF16</th><td class="pct"><span class="bar up" style="width:20.5%; left: 50%"></span><span class="num">+41%</span></td><td class="pct"><span class="bar up" style="width:15.3%; left: 50%"></span><span class="num">+31%</span></td><td class="pct"><span class="bar up" style="width:18.7%; left: 50%"></span><span class="num">+37%</span></td><td class="pct"><span class="bar up" style="width:15.0%; left: 50%"></span><span class="num">+30%</span></td><td class="pct avg"><span class="bar up" style="width:17.4%; left: 50%"></span><span class="num">+35%</span></td></tr><tr><th scope="row">Autocast, default</th><td class="pct"><span class="bar up" style="width:49.4%; left: 50%"></span><span class="num">+99%</span></td><td class="pct"><span class="bar up" style="width:43.8%; left: 50%"></span><span class="num">+88%</span></td><td class="pct"><span class="bar up" style="width:48.0%; left: 50%"></span><span class="num">+96%</span></td><td class="pct"><span class="bar up" style="width:44.8%; left: 50%"></span><span class="num">+90%</span></td><td class="pct avg"><span class="bar up" style="width:46.5%; left: 50%"></span><span class="num">+93%</span></td></tr><tr><th scope="row">FlashAttention-2, BF16 weights</th><td class="pct"><span class="bar down" style="width:10.4%; right: 50%"></span><span class="num">-21%</span></td><td class="pct"><span class="bar down" style="width:13.6%; right: 50%"></span><span class="num">-27%</span></td><td class="pct"><span class="bar down" style="width:12.5%; right: 50%"></span><span class="num">-25%</span></td><td class="pct"><span class="bar down" style="width:13.6%; right: 50%"></span><span class="num">-27%</span></td><td class="pct avg"><span class="bar down" style="width:12.5%; right: 50%"></span><span class="num">-25%</span></td></tr><tr><th scope="row">FlashAttention-2, FP16 weights</th><td class="pct"><span class="bar down" style="width:11.4%; right: 50%"></span><span class="num">-23%</span></td><td class="pct"><span class="bar down" style="width:12.7%; right: 50%"></span><span class="num">-25%</span></td><td class="pct"><span class="bar down" style="width:9.4%; right: 50%"></span><span class="num">-19%</span></td><td class="pct"><span class="bar down" style="width:10.8%; right: 50%"></span><span class="num">-22%</span></td><td class="pct avg"><span class="bar down" style="width:11.1%; right: 50%"></span><span class="num">-22%</span></td></tr><tr><th scope="row">INT8 post-training quantization</th><td class="pct"><span class="bar up" style="width:25.6%; left: 50%"></span><span class="num">+51%</span></td><td class="pct"><span class="bar up" style="width:19.4%; left: 50%"></span><span class="num">+39%</span></td><td class="pct"><span class="bar up" style="width:19.9%; left: 50%"></span><span class="num">+40%</span></td><td class="pct"><span class="bar up" style="width:20.4%; left: 50%"></span><span class="num">+41%</span></td><td class="pct avg"><span class="bar up" style="width:21.3%; left: 50%"></span><span class="num">+43%</span></td></tr></tbody></table></div>
         <div class="tablewrap"><table class="raw"><thead><tr><th>Configuration</th><th>Task</th><th>Total energy (J)</th><th>Emissions (mg CO2e)</th><th>GLUE score</th><th>Throughput (tokens/s)</th></tr></thead><tbody><tr><th scope="row">Float32 baseline</th><td>SST-2</td><td>320.8</td><td>41.6</td><td>0.9106</td><td>4,085</td></tr><tr><th scope="row">Float32 baseline</th><td>CoLA</td><td>373.9</td><td>48.5</td><td>0.5686</td><td>1,916</td></tr><tr><th scope="row">Float32 baseline</th><td>MRPC</td><td>146.2</td><td>19.7</td><td>0.8803</td><td>8,724</td></tr><tr><th scope="row">Float32 baseline</th><td>MNLI</td><td>6,980.7</td><td>940.5</td><td>0.0861</td><td>6,641</td></tr><tr><th scope="row">Autocast, FP16</th><td>SST-2</td><td>303.0</td><td>39.3</td><td>0.9106</td><td>4,074</td></tr><tr><th scope="row">Autocast, FP16</th><td>CoLA</td><td>362.4</td><td>47.0</td><td>0.5686</td><td>1,897</td></tr><tr><th scope="row">Autocast, FP16</th><td>MRPC</td><td>142.1</td><td>18.4</td><td>0.8803</td><td>8,546</td></tr><tr><th scope="row">Autocast, FP16</th><td>MNLI</td><td>6,713.3</td><td>870.9</td><td>0.0861</td><td>6,552</td></tr><tr><th scope="row">Autocast, BF16</th><td>SST-2</td><td>547.8</td><td>71.1</td><td>0.9106</td><td>2,178</td></tr><tr><th scope="row">Autocast, BF16</th><td>CoLA</td><td>648.5</td><td>84.1</td><td>0.5686</td><td>1,008</td></tr><tr><th scope="row">Autocast, BF16</th><td>MRPC</td><td>257.3</td><td>33.4</td><td>0.8803</td><td>4,540</td></tr><tr><th scope="row">Autocast, BF16</th><td>MNLI</td><td>11,946.0</td><td>1,549.7</td><td>0.0861</td><td>3,489</td></tr><tr><th scope="row">Autocast, default</th><td>SST-2</td><td>772.7</td><td>100.2</td><td>0.9106</td><td>1,484</td></tr><tr><th scope="row">Autocast, default</th><td>CoLA</td><td>931.0</td><td>120.8</td><td>0.5686</td><td>688</td></tr><tr><th scope="row">Autocast, default</th><td>MRPC</td><td>367.1</td><td>47.6</td><td>0.8803</td><td>3,112</td></tr><tr><th scope="row">Autocast, default</th><td>MNLI</td><td>17,423.2</td><td>2,260.2</td><td>0.0861</td><td>2,384</td></tr><tr><th scope="row">FlashAttention-2, BF16 weights</th><td>SST-2</td><td>307.8</td><td>39.9</td><td>0.9083</td><td>3,928</td></tr><tr><th scope="row">FlashAttention-2, BF16 weights</th><td>CoLA</td><td>361.3</td><td>46.9</td><td>0.5689</td><td>1,825</td></tr><tr><th scope="row">FlashAttention-2, BF16 weights</th><td>MRPC</td><td>140.5</td><td>18.2</td><td>0.8781</td><td>8,302</td></tr><tr><th scope="row">FlashAttention-2, BF16 weights</th><td>MNLI</td><td>6,691.9</td><td>868.1</td><td>0.0859</td><td>6,334</td></tr><tr><th scope="row">FlashAttention-2, FP16 weights</th><td>SST-2</td><td>299.9</td><td>41.0</td><td>0.9106</td><td>3,912</td></tr><tr><th scope="row">FlashAttention-2, FP16 weights</th><td>CoLA</td><td>370.6</td><td>50.6</td><td>0.5686</td><td>1,800</td></tr><tr><th scope="row">FlashAttention-2, FP16 weights</th><td>MRPC</td><td>152.2</td><td>20.8</td><td>0.8803</td><td>7,680</td></tr><tr><th scope="row">FlashAttention-2, FP16 weights</th><td>MNLI</td><td>7,199.2</td><td>983.9</td><td>0.0861</td><td>5,933</td></tr><tr><th scope="row">INT8 post-training quantization</th><td>SST-2</td><td>587.8</td><td>76.2</td><td>0.9060</td><td>2,101</td></tr><tr><th scope="row">INT8 post-training quantization</th><td>CoLA</td><td>689.2</td><td>89.4</td><td>0.5634</td><td>965</td></tr><tr><th scope="row">INT8 post-training quantization</th><td>MRPC</td><td>261.6</td><td>33.6</td><td>0.8779</td><td>4,487</td></tr><tr><th scope="row">INT8 post-training quantization</th><td>MNLI</td><td>12,934.5</td><td>1,659.9</td><td>0.0855</td><td>3,418</td></tr></tbody></table></div>
-        <p class="note">Values are parsed from the saved outputs of the final notebook. The baseline in the slides' profiling table (SST-2 388.57 J, CoLA 496.23 J, MRPC 187.25 J, MNLI 9186.48 J) comes from a separate run.</p>
+        <p class="note">Values are parsed from the saved outputs of the final notebook. The slides' baseline (SST-2 388.57 J, CoLA 496.23 J, MRPC 187.25 J, MNLI 9186.48 J) comes from a separate run.</p>
       </details>
 
-      <h3 class="sub">Figures from the repository</h3>
+      <h3 class="sub">Charts from the repository</h3>
       <div class="figs">
         <figure><img src="img/Baseline.png" alt="Bar charts of baseline energy in joules for attention, feed-forward and embeddings on SST-2, CoLA, MRPC and MNLI" loading="lazy"><figcaption>Baseline energy by component.</figcaption></figure>
         <figure><img src="img/Energy.png" alt="Grouped bar charts of attention and feed-forward energy for each optimization on four GLUE tasks" loading="lazy"><figcaption>Energy by component and optimization.</figcaption></figure>
@@ -148,26 +201,28 @@
 
     <section id="limits">
       <p class="tag">// limitations</p>
-      <h2>What these results can and can't tell you.</h2>
-      <ul class="plain wide">
-        <li><strong>One run per configuration.</strong> We did not repeat runs or compute confidence intervals. Two baseline measurements differ by 21% to 33% per task, so differences of a few percent are within the noise. The large increases from quantization and default autocast are well outside it.</li>
-        <li><strong>MNLI accuracy is not meaningful.</strong> The score of about 0.086 is far below the 0.33 chance level. A mismatch between the checkpoint's label order and GLUE's labels is the likely cause. We use MNLI as an energy workload and draw no accuracy conclusions from it.</li>
-        <li><strong>Emissions are estimates.</strong> They depend on the carbon intensity of the grid at run time.</li>
-        <li><strong>Scope.</strong> One encoder model, one GPU setup, inference only.</li>
-      </ul>
+      <h2>What this can't tell you.</h2>
+      <div class="cards">
+        <article class="reveal"><span class="ic">1&times;</span><h3>One run per setting</h3><p>No repeats and no confidence intervals. Our two baselines differ by 21–33%, so a few percent is noise. The big jumps from quantization and default autocast are well outside it.</p></article>
+        <article class="reveal"><span class="ic">?</span><h3>MNLI accuracy is broken</h3><p>About 0.086, far below the 0.33 chance level. A label-order mismatch is the likely cause. We use MNLI only as an energy workload.</p></article>
+        <article class="reveal"><span class="ic">~</span><h3>Carbon is an estimate</h3><p>It depends on the grid's carbon intensity at run time.</p></article>
+        <article class="reveal"><span class="ic">&#9645;</span><h3>Narrow scope</h3><p>One encoder model, one GPU setup, inference only.</p></article>
+      </div>
 
-      <h3 class="sub">Next steps</h3>
-      <ul class="plain wide">
-        <li>Repeat each run to put error bars on the savings.</li>
-        <li>Extend to decoder-only models.</li>
-        <li>Try LoRA and QLoRA.</li>
+      <h3 class="sub">Next</h3>
+      <ul class="chips">
+        <li>Repeat runs for error bars</li><li>Decoder-only models</li><li>LoRA and QLoRA</li>
       </ul>
     </section>
 
     <section class="credits">
       <p class="tag">// credits</p>
       <h2>Who did what.</h2>
-      <p>Jishan Desai built the ZeusML profiler and the FlashAttention experiments. Rakene Chowdhury built the CodeCarbon carbon accounting and the post-training quantization. Both ran the experiments. The slides' implementation details are in the <a href="Optimizing-BERT-Inference-for-Energy-Efficiency.pdf">PDF</a>, and the code is on <a href="https://github.com/Jishan0610/EnergyEfficientLLM">GitHub</a>.</p>
+      <div class="cards two">
+        <article class="reveal"><h3>Jishan Desai</h3><p>Built the ZeusML profiler and the FlashAttention experiments.</p></article>
+        <article class="reveal"><h3>Rakene Chowdhury</h3><p>Built the CodeCarbon carbon accounting and the post-training quantization.</p></article>
+      </div>
+      <p class="fine">Both ran the experiments. Implementation details are in the <a href="Optimizing-BERT-Inference-for-Energy-Efficiency.pdf">slides</a> and the code is on <a href="https://github.com/Jishan0610/EnergyEfficientLLM">GitHub</a>.</p>
     </section>
   </main>
 
@@ -175,5 +230,8 @@
     <a href="https://jishandesai.com">jishandesai.com</a>
     <a href="https://github.com/Jishan0610/EnergyEfficientLLM">Source on GitHub</a>
   </footer>
+
+  <script type="application/json" id="data">{"tasks": ["SST-2", "CoLA", "MRPC", "MNLI", "Average"], "labels": ["Autocast, FP16", "Autocast, BF16", "Autocast, default", "FlashAttention-2, BF16 weights", "FlashAttention-2, FP16 weights", "INT8 post-training quantization"], "keys": ["fp16", "bf16", "mixed", "fa_bf16", "fa_fp16", "ptq"], "nb": {"fp16": [-5.556473305426824, -3.0971702467563644, -2.791530724009661, -3.83035066967935, -3.8188812364680498], "bf16": [70.73087868143237, 73.42474003056043, 76.03185864198502, 71.12866005828332, 72.82903435306528], "mixed": [140.8552112781416, 148.9652299064201, 151.15772175955922, 149.58939102205514, 147.641888491544], "fa_bf16": [-4.077510729881295, -3.372235376167465, -3.8940772671951396, -4.137342962318124, -3.870291583890506], "fa_fp16": [-6.515539236923895, -0.9056879061730028, 4.116625288104925, 3.129730433597988, -0.04371785534849626], "ptq": [83.19998254543638, 84.30861205761875, 79.00304233338143, 85.28844193779761, 82.95001971855854]}, "sl": {"fp16": [-22.020228015544184, -26.97620055216332, -24.117329773030704, -26.921491147860767, -25.00881237214974], "bf16": [40.96842267802454, 30.688995022469424, 37.413618157543404, 30.039231566388878, 34.77756685610656], "mixed": [98.86841495740795, 87.61461419100014, 96.05821094793059, 89.66088207888114, 93.05053054380497], "fa_bf16": [-20.799083820161112, -27.183483465328585, -24.97799732977303, -27.154772012784, -25.02883415701168], "fa_fp16": [-22.812105926860028, -25.324748604477765, -18.724699599465964, -21.63258397122727, -22.123534525507758], "ptq": [51.263864940679916, 38.89083691030368, 39.73297730307075, 40.79913089670908, 42.67170251269086]}, "gap": [21.1, 32.7, 28.1, 31.6]}</script>
+  <script src="app.js"></script>
 </body>
 </html>
