@@ -109,11 +109,35 @@ section.hero { padding-top: clamp(2.5rem, 7vw, 5rem); border-bottom: 0; display:
 .paths a:hover { border-color: var(--gold); background: rgba(212, 170, 106, 0.06); }
 .paths b { display: block; color: var(--gold); font: 400 0.875rem var(--mono); margin-bottom: 0.15rem; }
 .paths span { font-size: 0.9375rem; }
-.gloss { display: grid; gap: 1px; margin: 0; background: var(--line-2); border: 1px solid var(--line-2); }
+.gloss { display: grid; gap: 1rem; margin: 0; }
 @media (min-width: 48rem) { .gloss { grid-template-columns: 1fr 1fr; } }
-.gloss div { background: var(--bg); padding: 1rem 1.25rem; }
-.gloss dt { color: var(--ink); font-weight: 600; margin-bottom: 0.2rem; }
-.gloss dd { margin: 0; font-size: 0.9375rem; }
+.gloss .g { border: 1px solid var(--line-2); background: var(--surface); display: flex; flex-direction: column; }
+.gv { padding: 1rem 1rem 0.75rem; background: var(--bg); border-bottom: 1px solid var(--line); min-height: 9.5rem; display: grid; align-items: center; }
+.gv svg { width: 100%; height: auto; display: block; }
+.gloss dt { color: var(--ink); font-weight: 600; margin: 1rem 1.25rem 0.2rem; font-size: 1.0625rem; }
+.gloss dd { margin: 0 1.25rem 1.25rem; font-size: 0.9375rem; }
+/* glossary illustrations */
+.gv .tx { fill: var(--ink-3); font: 400 7.4px var(--mono); }
+.gv .tx.i { fill: var(--ink); } .gv .tx.g { fill: var(--gold); } .gv .tx.tt { fill: var(--teal); } .gv .tx.rr { fill: var(--red); } .gv .tx.bl { fill: var(--blue); } .gv .tx.dk { fill: #15110a; font-weight: 500; }
+.gv .bx { fill: none; stroke: var(--line-2); } .gv .bx.gd { stroke: var(--gold); } .gv .bx.tl { stroke: var(--teal); }
+.gv .dim { opacity: 0.4; }
+.gv .ar { stroke: var(--ink-3); fill: none; stroke-width: 1.2; } .gv .ah { stroke: var(--ink-3); fill: none; stroke-width: 1.2; }
+.gv .bulb { fill: var(--gold); opacity: 0.9; filter: drop-shadow(0 0 6px rgba(212, 170, 106, 0.6)); } .gv .base { fill: var(--ink-3); }
+.gv .br.ref { fill: var(--gold); } .gv .br.tl { fill: var(--teal); } .gv .br.rd { fill: var(--red); }
+.gv .dash { stroke: var(--gold); stroke-dasharray: 3 3; fill: none; }
+.gv .au16 { fill: var(--gold); } .gv .au32 { fill: var(--blue); }
+.gv .axis { stroke: var(--line-2); fill: none; }
+.gv .smooth { stroke: var(--blue); stroke-width: 1.5; fill: none; } .gv .stair { stroke: var(--teal); stroke-width: 1.8; fill: none; }
+.gv .cell { fill: var(--blue); } .gv .tile { fill: none; stroke: var(--gold); stroke-width: 1.2; }
+.gv .area { fill: rgba(212, 170, 106, 0.3); } .gv .pwr { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+.gl { display: grid; gap: 0.5rem; }
+.gl p { display: grid; grid-template-columns: 3.4rem 1fr auto; gap: 0.6rem; align-items: center; margin: 0; font-size: 0.8125rem; }
+.gl b { font: 400 0.75rem var(--mono); color: var(--gold); }
+.gl span { color: var(--ink-2); }
+.gl i { font: 400 0.6875rem var(--mono); font-style: normal; padding: 0.15rem 0.5rem; border: 1px solid; border-radius: 999px; white-space: nowrap; }
+.gl i.tl { color: var(--teal); border-color: var(--teal); } .gl i.rd { color: var(--red); border-color: var(--red); }
+.gl small { color: var(--ink-3); font-size: 0.6875rem; margin-top: 0.15rem; }
+@media (max-width: 30rem) { .gl p { grid-template-columns: 3.2rem 1fr; } .gl i { grid-column: 2; justify-self: start; } }
 .bitnote { margin: 1.25rem 0 0; font-size: 0.875rem; color: var(--ink-2); }
 .clab small { display: block; font-size: 0.75rem; color: var(--ink-3); font-weight: 400; }
 
